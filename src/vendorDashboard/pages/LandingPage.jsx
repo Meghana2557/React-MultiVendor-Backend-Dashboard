@@ -1,131 +1,161 @@
-import React, { useEffect, useState } from 'react'
-import Navbar from '../Components/Navbar'
-import Sidebar from '../Components/Sidebar'
-import Login from '../Components/Forms/Login'
-import Register from '../Components/Forms/Register'
-import AddFirm from '../Components/Forms/AddFirm'
-import AddProduct from '../Components/Forms/AddProduct'
-import Welcome from '../Components/Welcome'
-import AllProducts from '../Components/AllProducts'
+
+import React, { useState } from "react";
+
+import Navbar from "../Components/Navbar";
+import Sidebar from "../Components/Sidebar";
+
+import Login from "../Components/Forms/Login";
+import Register from "../Components/Forms/Register";
+import AddFirm from "../Components/Forms/AddFirm";
+import AddProduct from "../Components/Forms/AddProduct";
+
+import Welcome from "../Components/Welcome";
+import AllProducts from "../Components/AllProducts";
 
 const LandingPage = () => {
+    const [isLoggedIn, setIsLoggedIn] = useState(
+        () => Boolean(localStorage.getItem("loginToken"))
+    );
 
-        const [showLogin,setShowLogin] = useState(false)
-        const [showRegister,setShowRegister] = useState(false)
-        const [showaddFirm,setShowaddFirm] = useState(false)
-        const [showaddProduct,setShowaddProduct] = useState(false)
-        const [showWelcome,setShowWelcome] = useState(false)
-        const [showallproducts,setShowallproducts] = useState(false)
-        const [showLogout,setShowLogout] = useState(false)
-        const [showFirmTitle,setShowFirmTitle] = useState(true)
+    const [hasFirm, setHasFirm] = useState(
+        () => Boolean(localStorage.getItem("firmId"))
+    );
 
-        useEffect(()=>{
-          const loginToken = localStorage.getItem("loginToken")
-          if(loginToken){
-            setShowLogout(true)
-          }
-        },[])
+    const [activeView, setActiveView] = useState(
+        () => localStorage.getItem("loginToken") ? "welcome" : null
+    );
 
-        useEffect(()=>{
-          const firmName = localStorage.getItem("firmName")
-          if(firmName){
-            setShowFirmTitle(false)
-          }
-        },[])
+    const logOutHandler = () => {
+        const confirmLogout = window.confirm(
+            "Are you sure you want to log out?"
+        );
 
-        const logOutHandler = ()=>{
-          confirm("Are you sure to Logout?")
-          localStorage.removeItem("loginToken")
-          localStorage.removeItem("firmId")
-          localStorage.removeItem("firmName")
-          setShowLogout(false)
-          setShowFirmTitle(true)
+        if (!confirmLogout) {
+            return;
         }
 
-        const showLoginHandler = ()=>{
-          setShowLogin(true)
-          setShowRegister(false)
-          setShowaddFirm(false)
-          setShowaddProduct(false)
-           setShowWelcome(false)
-        }
-        const showRegisterHandler = ()=>{
-          setShowRegister(true)
-          setShowLogin(false)
-          setShowaddFirm(false)
-          setShowaddProduct(false)
-           setShowWelcome(false)
-        }
-        const showaddFirmHandler = ()=>{
-          if(showLogout){
-          setShowaddFirm(true)
-          setShowLogin(false)
-          setShowRegister(false)
-          setShowaddProduct(false)
-           setShowWelcome(false)
-          }
-          else{
-            alert("please login")
-            setShowLogin(true)
-          }
-        }
-        const showaddProductHandler = ()=>{
-            if(showLogout){
-          setShowaddProduct(true)
-          setShowaddFirm(false)
-          setShowLogin(false)
-          setShowRegister(false)
-          setShowWelcome(false)
-            }
-            else{
-                alert("please login")
-                setShowLogin(true)
-            }
+        localStorage.removeItem("loginToken");
+        localStorage.removeItem("firmId");
+        localStorage.removeItem("firmName");
+
+        setIsLoggedIn(false);
+        setHasFirm(false);
+        setActiveView(null);
+    };
+
+    const showLoginHandler = () => {
+        setActiveView("login");
+    };
+
+    const showRegisterHandler = () => {
+        setActiveView("register");
+    };
+
+    const showWelcomeHandler = () => {
+        setIsLoggedIn(true);
+        setHasFirm(Boolean(localStorage.getItem("firmId")));
+        setActiveView("welcome");
+    };
+
+    const showAddFirmHandler = () => {
+        if (!isLoggedIn) {
+            alert("Please log in first.");
+            setActiveView("login");
+            return;
         }
 
-        const showWelcomeHandler = () =>{
-          setShowWelcome(true)
-          setShowaddProduct(false)
-          setShowaddFirm(false)
-          setShowLogin(false)
-          setShowRegister(false)
+        if (hasFirm) {
+            alert("You have already added your firm.");
+            return;
         }
 
-        const showallproductsHandler = ()=>{
-          if(showLogout){
-          setShowallproducts(true);
-          setShowWelcome(false)
-          setShowaddProduct(false)
-          setShowaddFirm(false)
-          setShowLogin(false)
-          setShowRegister(false)
-          }
-          else{
-            alert("please login")
-            setShowLogin(true)
-          }
+        setActiveView("addFirm");
+    };
+
+    const showAddProductHandler = () => {
+        if (!isLoggedIn) {
+            alert("Please log in first.");
+            setActiveView("login");
+            return;
         }
 
-  return (
-   <>
-        <section className='landingSection'>
-            <Navbar showLoginHandler = {showLoginHandler} showRegisterHandler={showRegisterHandler} showLogout={showLogout} logOutHandler = {logOutHandler}/>
-            
+        if (!hasFirm) {
+            alert("Please add your firm before adding products.");
+            setActiveView("addFirm");
+            return;
+        }
+
+        setActiveView("addProduct");
+    };
+
+    const showAllProductsHandler = () => {
+        if (!isLoggedIn) {
+            alert("Please log in first.");
+            setActiveView("login");
+            return;
+        }
+
+        if (!hasFirm) {
+            alert("Please add your firm first.");
+            setActiveView("addFirm");
+            return;
+        }
+
+        setActiveView("allProducts");
+    };
+
+    const handleFirmAdded = () => {
+        setHasFirm(true);
+        setActiveView("welcome");
+    };
+
+    return (
+        <section className="landingSection">
+            <Navbar
+                showLoginHandler={showLoginHandler}
+                showRegisterHandler={showRegisterHandler}
+                showLogout={isLoggedIn}
+                logOutHandler={logOutHandler}
+            />
+
             <div className="collection">
-            <Sidebar showaddFirmHandler={showaddFirmHandler} showaddProductHandler={showaddProductHandler} showallproductsHandler={showallproductsHandler} showFirmTitle={showFirmTitle}/>
+                {isLoggedIn && (
+                    <Sidebar
+                        showaddFirmHandler={showAddFirmHandler}
+                        showaddProductHandler={showAddProductHandler}
+                        showallproductsHandler={showAllProductsHandler}
+                        showFirmTitle={!hasFirm}
+                    />
+                )}
 
-            {showLogin && <Login showWelcomeHandler={showWelcomeHandler}/>}
-            {showRegister && <Register showLoginHandler={showLoginHandler}/>}
+                <main className="dashboardContent">
+                    {activeView === "login" && (
+                        <Login showWelcomeHandler={showWelcomeHandler} />
+                    )}
 
-            {showaddFirm  && showLogout && <AddFirm/>}
-            {showaddProduct && showLogout && <AddProduct/> }
-            {showWelcome && <Welcome/> }
-            {showallproducts && showLogout && <AllProducts/> }
+                    {activeView === "register" && (
+                        <Register showLoginHandler={showLoginHandler} />
+                    )}
+
+                    {activeView === "welcome" && isLoggedIn && (
+                        <Welcome />
+                    )}
+
+                    {activeView === "addFirm" && isLoggedIn && (
+                        <AddFirm onFirmAdded={handleFirmAdded} />
+                    )}
+
+                    {activeView === "addProduct" && isLoggedIn && hasFirm && (
+                        <AddProduct />
+                    )}
+
+                    {activeView === "allProducts" && isLoggedIn && hasFirm && (
+                        <AllProducts />
+                    )}
+                </main>
             </div>
-            
         </section>
-   </>
-  )
-}
+    );
+};
 
-export default LandingPage
+export default LandingPage;

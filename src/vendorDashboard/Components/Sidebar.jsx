@@ -1,17 +1,37 @@
-import React from 'react'
 
-const Sidebar = ({showaddFirmHandler,showaddProductHandler,showallproductsHandler,showFirmTitle}) => {
-  
-  return (
-    <div className='sideBarSection'>
-        <ul>
-          {showFirmTitle ?  <li onClick={showaddFirmHandler}>Add Firm</li> : ""}
-            <li onClick={showaddProductHandler}>Add Product</li>
-            <li onClick={showallproductsHandler}>All Products</li>
-            <li>User Details</li>
-        </ul>
-    </div>
-  )
-}
+import React from "react";
 
-export default Sidebar
+const Sidebar = ({
+    showaddFirmHandler,
+    showaddProductHandler,
+    showallproductsHandler,
+    showFirmTitle
+}) => {
+    return (
+        <aside className="sideBarSection">
+            <ul>
+                {showFirmTitle && (
+                    <li>
+                        <button type="button" onClick={showaddFirmHandler}>
+                            Add Firm
+                        </button>
+                    </li>
+                )}
+
+                <li>
+                    <button type="button" onClick={showaddProductHandler}>
+                        Add Product
+                    </button>
+                </li>
+
+                <li>
+                    <button type="button" onClick={showallproductsHandler}>
+                        All Products
+                    </button>
+                </li>
+            </ul>
+        </aside>
+    );
+};
+
+export default Sidebar;
